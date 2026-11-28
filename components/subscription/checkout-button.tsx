@@ -6,6 +6,7 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { createCheckoutSession } from "@/app/actions/stripe"
 import { Loader2 } from "lucide-react"
+import { trackEvent } from "@/lib/analytics"
 
 interface CheckoutButtonProps {
   planSlug: "basic" | "standard" | "pro"
@@ -19,6 +20,7 @@ export function CheckoutButton({ planSlug, children, variant = "default", classN
 
   const handleClick = async () => {
     setLoading(true)
+    trackEvent("checkout_click")
     try {
       await createCheckoutSession(planSlug)
     } catch (error) {
