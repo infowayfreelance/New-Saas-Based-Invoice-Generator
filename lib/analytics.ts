@@ -24,22 +24,18 @@ const PRIVATE_PARAM = /[?&#;](code|token|token_hash|access_token|refresh_token|s
 // Once a private URL was seen, it could reappear as a referrer, so stay off until the next full page load.
 let sawPrivateUrl = false
 
-/** Decodes repeatedly so encoded keys, paths and nested redirect URLs are inspected. Null if malformed. */
+/** Decodes until stable, to inspect encoded keys, paths and nested URLs. Null (blocked) if malformed or too deep. */
 function decodeUrlPart(value: string): string | null {
-  let decoded: string
   try {
-    decoded = decodeURIComponent(value)
+    for (let i = 0; i < 6; i++) {
+      const decoded = decodeURIComponent(value)
+      if (decoded === value) return decoded
+      value = decoded
+    }
   } catch {
     return null
   }
-  for (let i = 0; i < 3; i++) {
-    try {
-      decoded = decodeURIComponent(decoded)
-    } catch {
-      break
-    }
-  }
-  return decoded
+  return null
 }
 
 function isPrivateUrl(url: { pathname: string; search: string; hash: string }) {
