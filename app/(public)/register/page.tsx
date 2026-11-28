@@ -14,6 +14,7 @@ import { FileText } from "lucide-react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { COUNTRIES, getDefaultCurrencyForCountry } from "@/lib/utils/currency"
 import { GoogleSignInButton } from "@/components/auth/google-signin-button"
+import { trackEvent } from "@/lib/analytics"
 
 function RegisterForm() {
   const [error, setError] = useState<string | null>(null)
@@ -61,6 +62,7 @@ function RegisterForm() {
       if (result.error) {
         setError(result.error)
       } else if (result.success) {
+        trackEvent("sign_up")
         setSuccess(true)
         setSuccessEmail(result.email || "")
       }
