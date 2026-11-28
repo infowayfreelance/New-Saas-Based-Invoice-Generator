@@ -37,7 +37,7 @@ export const SITE_INFO = {
   // hand when the wording changes materially - do not wire it to a build
   // timestamp, since that would silently "update" the date on every deploy
   // even when nothing legally relevant changed.
-  legalLastUpdated: "November 2026",
+  legalLastUpdated: "29 November 2026",
 } as const
 
 export const LEGAL_ROUTES = {

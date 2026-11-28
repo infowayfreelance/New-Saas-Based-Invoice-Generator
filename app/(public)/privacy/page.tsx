@@ -127,7 +127,8 @@ export default function PrivacyPage() {
       <p>
         MakeInvo uses strictly necessary cookies to keep you signed in (set by our authentication provider) and a
         small preference cookie for interface state. We use Vercel Analytics for aggregate, privacy-conscious
-        website usage statistics. See the <Link href={LEGAL_ROUTES.cookiePolicy}>Cookie Policy</Link> for the full
+        website usage statistics. If you accept Analytics cookies, we also use Google Analytics, loaded through
+        Google Tag Manager. See the <Link href={LEGAL_ROUTES.cookiePolicy}>Cookie Policy</Link> for the full
         list and how to manage your choices.
       </p>
 

@@ -44,6 +44,14 @@ const cookieTable = [
     party: "First-party",
   },
   {
+    name: "_ga, _ga_*",
+    provider: "Google Analytics",
+    purpose: "Distinguishes visitors and sessions for website usage statistics",
+    category: "Analytics (only with consent)",
+    expiry: "Up to 2 years",
+    party: "First-party (set on makeinvo.com by Google's script)",
+  },
+  {
     name: "Stripe / PayPal checkout cookies",
     provider: "Stripe, PayPal",
     purpose: "Set on Stripe's or PayPal's own hosted checkout/portal pages to process your subscription payment securely",
@@ -91,9 +99,11 @@ export default function CookiePolicyPage() {
 
       <h2 id="analytics">5. Analytics cookies</h2>
       <p>
-        MakeInvo uses Vercel Analytics for aggregate website usage statistics (for example, how many people visit a
-        page). Vercel's Web Analytics, as implemented on this site, does not use cookies - it measures traffic
-        without setting a cookie in your browser.
+        MakeInvo uses Vercel Analytics for aggregate website usage statistics (for example, how many people
+        visit a page). Vercel's Web Analytics, as implemented on this site, does not use cookies - it measures
+        traffic without setting a cookie in your browser. If you accept Analytics cookies, we also load Google
+        Tag Manager and Google Analytics to measure page visits and the use of features such as PDF downloads.
+        Google Analytics sets cookies in your browser. It is not loaded unless you accept Analytics cookies.
       </p>
 
       <h2 id="payment">6. Payment-provider cookies</h2>
@@ -113,8 +123,9 @@ export default function CookiePolicyPage() {
 
       <h2 id="third-party">8. Third-party cookies</h2>
       <p>
-        Aside from cookies set directly by Stripe or PayPal during checkout (Section 6), MakeInvo does not currently
-        embed third-party advertising, social-media, or tracking scripts that set cookies.
+        Aside from cookies set directly by Stripe or PayPal during checkout (Section 6), and Google Analytics
+        if you accept Analytics cookies (Section 5), MakeInvo does not currently embed third-party
+        advertising, social-media, or tracking scripts that set cookies.
       </p>
 
       <h2 id="duration">9. Cookie duration</h2>
@@ -122,10 +133,10 @@ export default function CookiePolicyPage() {
 
       <h2 id="managing">10. How users manage consent</h2>
       <p>
-        Because MakeInvo currently only sets strictly necessary and functional cookies (no advertising, tracking,
-        or non-essential analytics cookies), a cookie-consent banner is not shown. If that changes, we will add a
-        consent banner that lets you accept or reject non-essential cookies by category before they are set, and
-        this page will be updated accordingly.
+        A cookie banner lets you accept or reject optional cookies by category. Analytics cookies are set only
+        after you accept them. You can change your choice at any time using Cookie Settings in the footer. If
+        you withdraw consent, further Google Analytics measurement stops; cookies already set remain until
+        they expire or you delete them in your browser.
       </p>
 
       <h2 id="browser-controls">11. Browser controls</h2>
