@@ -2,42 +2,44 @@
 
 import { usePathname } from "next/navigation"
 import { useEffect } from "react"
-import { GA_MEASUREMENT_ID, GTM_ID, type TrackingWindow } from "@/lib/analytics"
+import { checkUrl, gtag, GTM_ID, setBlocked, type TrackingWindow } from "@/lib/analytics"
 import { COOKIE_CONSENT_EVENT, COOKIE_CONSENT_STORAGE_KEY, hasConsent } from "@/lib/cookie-consent"
 
 const PRODUCTION_HOSTS = ["makeinvo.com", "www.makeinvo.com"]
 
-// A record UUID is the access token of the shared invoice link, so no URL containing one is measured.
-const PRIVATE_PATH = /^\/(admin|billing|invoice|auth|api|reset-password)(\/|$)|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i
-const PRIVATE_QUERY = /[?&#](code|token|token_hash|access_token|refresh_token|session_id|email)=/i
+let watchingHistory = false
 
-// Once a private URL was shown, it could reappear as a referrer, so stay off until the next full page load.
-let sawPrivateUrl = false
+/** Checks every new URL before it is written to history, including query-only and hash-only changes. */
+function watchHistory() {
+  if (watchingHistory) return
+  watchingHistory = true
 
-function setBlocked(blocked: boolean) {
-  ;(window as unknown as TrackingWindow).makeinvoTrackingBlocked = blocked
-  ;(window as unknown as Record<string, boolean>)[`ga-disable-${GA_MEASUREMENT_ID}`] = blocked
-}
-
-function checkUrl(pathname: string) {
-  if (PRIVATE_PATH.test(pathname) || PRIVATE_QUERY.test(window.location.search + window.location.hash)) {
-    sawPrivateUrl = true
-    setBlocked(true)
+  for (const method of ["pushState", "replaceState"] as const) {
+    const original = window.history[method]
+    window.history[method] = function (this: History, ...args: Parameters<History["pushState"]>) {
+      if (args[2] != null) checkUrl(new URL(String(args[2]), window.location.href))
+      return original.apply(this, args)
+    }
   }
+  const onChange = () => checkUrl()
+  window.addEventListener("popstate", onChange, true)
+  window.addEventListener("hashchange", onChange, true)
 }
 
-function gtag(..._args: unknown[]) {
-  // Google's consent commands must be queued as an arguments object.
-  // eslint-disable-next-line prefer-rest-params
-  ;(window as unknown as TrackingWindow).dataLayer!.push(arguments)
+/** A private page of this site can also arrive as the referrer of a full page load. */
+function checkReferrer() {
+  if (!document.referrer) return
+  const referrer = new URL(document.referrer)
+  if (PRODUCTION_HOSTS.includes(referrer.hostname)) checkUrl(referrer)
 }
 
 function syncTracking() {
   const w = window as unknown as TrackingWindow
   if (!PRODUCTION_HOSTS.includes(window.location.hostname)) return
 
-  checkUrl(window.location.pathname)
-  const allowed = !sawPrivateUrl && hasConsent("analytics")
+  watchHistory()
+  if (!w.makeinvoGtmLoaded) checkReferrer()
+  const allowed = checkUrl() && hasConsent("analytics")
   setBlocked(!allowed)
 
   if (w.makeinvoGtmLoaded) {
@@ -66,23 +68,17 @@ function syncTracking() {
 export function GoogleTagManager() {
   const pathname = usePathname()
 
-  // Block measurement during render, before the router writes a private URL to history.
-  if (typeof window !== "undefined") checkUrl(pathname)
-
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
       if (event.key === null || event.key === COOKIE_CONSENT_STORAGE_KEY) syncTracking()
     }
-    const onPopState = () => checkUrl(window.location.pathname)
 
     syncTracking()
     window.addEventListener(COOKIE_CONSENT_EVENT, syncTracking)
     window.addEventListener("storage", onStorage)
-    window.addEventListener("popstate", onPopState, true)
     return () => {
       window.removeEventListener(COOKIE_CONSENT_EVENT, syncTracking)
       window.removeEventListener("storage", onStorage)
-      window.removeEventListener("popstate", onPopState, true)
     }
   }, [pathname])
 
