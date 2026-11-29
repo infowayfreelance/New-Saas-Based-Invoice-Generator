@@ -23,6 +23,7 @@ import { MessageCircle } from "lucide-react"
 import { toast } from "sonner"
 import { buildWhatsAppLink, isValidWhatsAppNumber } from "@/lib/utils/whatsapp"
 import { markInvoiceAsSent } from "@/app/actions/invoice-status"
+import { trackEvent } from "@/lib/analytics"
 
 interface SendWhatsAppMenuProps {
   invoiceId: string
@@ -48,6 +49,7 @@ export function SendWhatsAppMenu({
       return
     }
 
+    trackEvent("invoice_whatsapp_share")
     window.open(buildWhatsAppLink(number, message), "_blank", "noopener,noreferrer")
 
     // USER INTENT: sending via WhatsApp counts the same as downloading or emailing it

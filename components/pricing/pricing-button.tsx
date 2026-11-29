@@ -9,6 +9,7 @@ import { createPayPalSubscription } from "@/app/actions/paypal"
 import { Loader2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
+import { trackEvent } from "@/lib/analytics"
 
 interface PricingButtonProps {
   planSlug: "basic" | "standard" | "pro"
@@ -22,6 +23,7 @@ export function PricingButton({ planSlug, children, variant = "default" }: Prici
 
   const handleClick = async () => {
     setLoading(true)
+    trackEvent("checkout_click")
     try {
       // Use PayPal for Basic plan, Stripe for others
       if (planSlug === "basic") {

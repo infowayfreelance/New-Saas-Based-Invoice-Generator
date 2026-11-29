@@ -1,5 +1,7 @@
 "use client"
 
+import { trackEvent } from "@/lib/analytics"
+
 // A4 dimensions at 96dpi — the invoice is always rendered at this fixed size
 // for both the on-screen preview and PDF export, so it looks identical on
 // mobile, tablet, and desktop instead of shrinking to fit its content.
@@ -106,6 +108,7 @@ export async function downloadInvoicePdf(element: HTMLElement, fileName: string)
     }
 
     pdf.save(fileName)
+    trackEvent("invoice_pdf_download")
   } finally {
     doc.body.removeChild(container)
   }

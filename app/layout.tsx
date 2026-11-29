@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next"
 import { Toaster } from "@/components/ui/sonner"
 import { CurrencyProvider } from "@/components/app/currency-provider"
 import { CookieConsentProvider } from "@/components/cookie-consent/cookie-consent-provider"
+import { GoogleTagManager } from "@/components/analytics/google-tag-manager"
 import { getSiteUrl } from "@/lib/utils/site-url"
 import "./globals.css"
 
@@ -90,6 +91,7 @@ export default function RootLayout({
         </CurrencyProvider>
         <Toaster position="top-right" />
         <Analytics />
+        <GoogleTagManager />
       </body>
     </html>
   )

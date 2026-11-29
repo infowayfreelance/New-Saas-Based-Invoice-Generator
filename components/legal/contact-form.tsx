@@ -11,6 +11,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { CheckCircle2, AlertCircle } from "lucide-react"
 import Link from "next/link"
 import { submitContactForm } from "@/app/actions/contact"
+import { trackEvent } from "@/lib/analytics"
 import { CONTACT_CATEGORIES } from "@/lib/contact-categories"
 
 export function ContactForm() {
@@ -26,6 +27,7 @@ export function ContactForm() {
       const res = await submitContactForm(formData)
       setResult(res)
       if (res.success) {
+        trackEvent("contact_form_success")
         formRef.current?.reset()
         setCategory("")
         setConsent(false)

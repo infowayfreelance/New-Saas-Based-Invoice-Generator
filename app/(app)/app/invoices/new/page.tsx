@@ -17,6 +17,7 @@ import { toast } from "sonner"
 import { createClient } from "@/lib/supabase/client"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { AlertCircle } from "lucide-react"
+import { trackEvent } from "@/lib/analytics"
 
 export default function NewInvoicePage() {
   const router = useRouter()
@@ -238,6 +239,7 @@ export default function NewInvoicePage() {
       }
 
       toast.success("Invoice created successfully!")
+      trackEvent("invoice_created")
       router.push(`/app/invoices/${result.invoiceId}`)
     } catch (err) {
       console.error("[v0] Invoice creation error:", err)
