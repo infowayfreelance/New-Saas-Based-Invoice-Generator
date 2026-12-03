@@ -16,6 +16,7 @@ interface RelatedLink {
 interface LegalPageLayoutProps {
   title: string
   path: string
+  lastUpdated?: string
   intro?: string
   sections?: LegalSection[]
   related?: RelatedLink[]
@@ -29,7 +30,7 @@ interface LegalPageLayoutProps {
  * "Related" links row at the bottom. Deliberately has no hero imagery or
  * decorative animation - legal pages should be plain and easy to scan.
  */
-export function LegalPageLayout({ title, path, intro, sections, related, children }: LegalPageLayoutProps) {
+export function LegalPageLayout({ title, path, intro, sections, related, children, lastUpdated = SITE_INFO.legalLastUpdated }: LegalPageLayoutProps) {
   const siteUrl = getSiteUrl()
   const breadcrumbSchema = {
     "@context": "https://schema.org",
@@ -57,7 +58,7 @@ export function LegalPageLayout({ title, path, intro, sections, related, childre
           </nav>
 
           <h1 className="mt-4 text-4xl font-bold tracking-tight">{title}</h1>
-          <p className="mt-3 text-sm text-muted-foreground">Last updated: {SITE_INFO.legalLastUpdated}</p>
+          <p className="mt-3 text-sm text-muted-foreground">Last updated: {lastUpdated}</p>
 
           {intro && <p className="mt-6 text-pretty leading-relaxed text-muted-foreground">{intro}</p>}
 
